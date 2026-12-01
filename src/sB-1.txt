@@ -2,4 +2,4 @@ sB layer 1 FIXED
 line b
 line c FIXED (inside layer 3 context)
 line d
-line e
+line E (layer 3 edit)
