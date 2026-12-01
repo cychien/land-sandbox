@@ -1,29 +1,65 @@
+# F1/F2 prototype: the skeleton's triggers, names, run-name, and permissions, with a stand-in verdict.
 name: land-policy
+run-name: land/${{ github.event_name }}/${{ github.event.action }}/${{ github.event.pull_request.number }}/${{ github.event.pull_request.head.repo.id }}/${{ github.event.pull_request.head.sha }}
+
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   pull_request_review:
     types: [submitted, dismissed]
+
 permissions:
-  pull-requests: read
   contents: read
+  pull-requests: read
+  actions: write
+
+concurrency:
+  group: land-policy-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}-${{ github.event_name == 'pull_request_target' && contains(fromJSON('["opened","synchronize","reopened"]'), github.event.action) && 'verdict' || 'refresh' }}
+  cancel-in-progress: false
+
 jobs:
-  policy:
-    name: land/policy
+  gate:
+    name: ${{ github.event_name == 'pull_request_target' && contains(fromJSON('["opened","synchronize","reopened"]'), github.event.action) && 'land/policy' || 'land/refresh' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - env:
+      - name: Decide
+        env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          OWNER: ${{ github.repository_owner }}
         run: |
-          files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')
-          echo "$files"
-          if ! echo "$files" | grep -q '^design/'; then echo "no review paths"; exit 0; fi
-          labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name')
-          if echo "$labels" | grep -qx 'land:skip-review'; then echo "bypass label"; exit 0; fi
-          approved=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate --jq "[.[] | select(.user.login==\"$OWNER\" and .state==\"APPROVED\" and .commit_id==\"$HEAD\")] | length")
-          echo "owner approvals on head: $approved"
-          test "$approved" -gt 0
+          python3 - <<'LAND_POLICY'
+          import json, os, subprocess, sys, time
+
+          def gh(*args):
+              out = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+              print("gh api", " ".join(args), "->", out.returncode, out.stderr.strip()[:300])
+              return out.returncode, out.stdout
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          event = os.environ["GITHUB_EVENT_NAME"]
+          payload = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          pr = payload["pull_request"]
+          head = pr["head"]["sha"]
+          action = payload.get("action")
+          print(f"event={event} action={action} pr={pr['number']} head={head} attempt={os.environ.get('GITHUB_RUN_ATTEMPT')} actor={os.environ.get('GITHUB_ACTOR')} triggering={os.environ.get('GITHUB_TRIGGERING_ACTOR')}")
+          if event == "pull_request_target" and action in ("opened", "synchronize", "reopened"):
+              code, out = gh(f"repos/{repo}/pulls/{pr['number']}/reviews", "--paginate")
+              reviews = json.loads(out) if code == 0 else []
+              ok = any(r["state"] == "APPROVED" and r["user"]["login"] == payload["repository"]["owner"]["login"] and r["commit_id"] == head for r in reviews)
+              print("verdict", "pass" if ok else "fail: waits for the owner's approval")
+              sys.exit(0 if ok else 1)
+          names = {f"land/pull_request_target/{a}/{pr['number']}/{pr['head']['repo']['id']}/{head}" for a in ("opened", "synchronize", "reopened")}
+          code, out = gh(f"repos/{repo}/actions/workflows/land-policy.yml/runs?event=pull_request_target&head_sha={head}&per_page=100")
+          runs = [r for r in json.loads(out)["workflow_runs"] if r["display_title"] in names]
+          print("verdict runs", [(r["id"], r["status"], r["conclusion"]) for r in runs])
+          for r in runs:
+              for _ in range(60):
+                  code, out = gh(f"repos/{repo}/actions/runs/{r['id']}")
+                  if json.loads(out)["status"] == "completed":
+                      break
+                  time.sleep(5)
+              code, out = gh("-X", "POST", f"repos/{repo}/actions/runs/{r['id']}/rerun")
+              print("rerun", r["id"], "exit", code)
+              if code != 0:
+                  sys.exit(1)
+          LAND_POLICY
