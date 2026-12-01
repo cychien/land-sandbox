@@ -1,0 +1,37 @@
+{
+ "slug": "espresso-guide",
+ "keyword": "espresso at home",
+ "action": "create",
+ "url": "https://cychien.github.io/land-sandbox/content/espresso-guide",
+ "stage": "reviewed",
+ "history": [
+  {
+   "at": "2026-12-01T10:00:00",
+   "stage": "approved",
+   "note": "fixture"
+  },
+  {
+   "at": "2026-12-01T16:01:14+00:00",
+   "stage": "written",
+   "note": "written in content/espresso-guide.md"
+  },
+  {
+   "at": "2026-12-01T16:01:14+00:00",
+   "stage": "reviewed",
+   "note": "an independent review passed the page"
+  }
+ ],
+ "sources": [
+  "content/espresso-guide.md"
+ ],
+ "preview_url": "https://github.com/cychien/land-sandbox/blob/main/content/espresso-guide.md",
+ "reviews": [
+  {
+   "at": "2026-12-01T16:01:14+00:00",
+   "verdict": "pass",
+   "sources": {
+    "content/espresso-guide.md": "0285e506d2d79bd11264b6a90ce8975fea3e91760fb372c5fa9600d35d936418"
+   }
+  }
+ ]
+}
