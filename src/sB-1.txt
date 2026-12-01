@@ -1,0 +1,5 @@
+sB layer 1 FIXED
+line b
+line c FIXED (inside layer 3 context)
+line d
+line e
