@@ -1,6 +1,6 @@
 # F1/F2 prototype: the skeleton's triggers, names, run-name, and permissions, with a stand-in verdict.
 name: land-policy
-run-name: land/${{ github.event_name }}/${{ github.event.action }}/${{ github.event.pull_request.number }}/${{ github.event.pull_request.head.repo.id }}/${{ github.event.pull_request.head.sha }}
+run-name: PRCOPY/${{ github.event_name }}/${{ github.event.action }}/${{ github.event.pull_request.number }}/${{ github.event.pull_request.head.repo.id }}/${{ github.event.pull_request.head.sha }}
 
 on:
   pull_request_target:
