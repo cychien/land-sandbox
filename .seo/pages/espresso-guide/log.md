@@ -1,2 +1,3 @@
 - 2026-12-01T16:01:14+00:00 written: content/espresso-guide.md; preview https://github.com/cychien/land-sandbox/blob/main/content/espresso-guide.md
 - 2026-12-01T16:01:14+00:00 review pass
+- 2026-12-01T16:03:06+00:00 pull request https://github.com/cychien/land-sandbox/pull/39 opened
