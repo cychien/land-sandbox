@@ -4,12 +4,14 @@
   "design": [
     "design/**"
   ],
-  "content": [],
+  "content": [
+    "content/**"
+  ],
   "checks": [
     "test"
   ],
   "reviewers": [
     "cychien"
   ],
-  "preview": null
+  "preview": "echo \"https://github.com/cychien/land-sandbox/tree/$LAND_HEAD\""
 }
