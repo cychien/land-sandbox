@@ -1,0 +1,10 @@
+name: annotate
+on: pull_request
+permissions:
+  contents: read
+  checks: write
+jobs:
+  annotate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "could post any check run"
