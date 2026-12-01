@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "mode": "gated",
+  "design": [
+    "design/**"
+  ],
+  "content": [],
+  "checks": [
+    "test"
+  ],
+  "reviewers": [
+    "cychien"
+  ],
+  "preview": null
+}
