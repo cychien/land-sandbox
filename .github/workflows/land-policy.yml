@@ -1,0 +1,29 @@
+name: land-policy
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+permissions:
+  pull-requests: read
+  contents: read
+jobs:
+  policy:
+    name: land/policy
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')
+          echo "$files"
+          if ! echo "$files" | grep -q '^design/'; then echo "no review paths"; exit 0; fi
+          labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name')
+          if echo "$labels" | grep -qx 'land:skip-review'; then echo "bypass label"; exit 0; fi
+          approved=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate --jq "[.[] | select(.user.login==\"$OWNER\" and .state==\"APPROVED\" and .commit_id==\"$HEAD\")] | length")
+          echo "owner approvals on head: $approved"
+          test "$approved" -gt 0
