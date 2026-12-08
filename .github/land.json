@@ -12,6 +12,5 @@
   ],
   "reviewers": [
     "cychien"
-  ],
-  "preview": "echo \"https://github.com/cychien/land-sandbox/tree/$LAND_HEAD\""
+  ]
 }
