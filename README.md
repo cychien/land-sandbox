@@ -1,2 +1,2 @@
 # land sandbox (throwaway prototype)
-<!-- Workflow test files are organized under content/, design/, notes/, and src/. -->
+<!-- This sandbox contains fixtures for testing the land workflow. -->
