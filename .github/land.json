@@ -8,8 +8,8 @@
     "content/**"
   ],
   "checks": [
-    "lint",
-    "test"
+    "test",
+    "lint"
   ],
   "reviewers": [
     "cychien"
